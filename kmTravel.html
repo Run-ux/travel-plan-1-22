@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>南苏杭 8 日旅行攻略</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #1f2a37;
+      --muted: #6b7280;
+      --accent: #2563eb;
+      --line: #e5e7eb;
+      --tag: #eef2ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    header {
+      background: linear-gradient(135deg, #e0f2fe, #fef3c7);
+      border-radius: 16px;
+      padding: 24px;
+      display: grid;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    h1 { margin: 0; font-size: 28px; }
+    .meta {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .pill {
+      background: var(--tag);
+      color: #3730a3;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+    }
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+      border: 1px solid var(--line);
+    }
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .section-title h2 {
+      margin: 0;
+      font-size: 20px;
+    }
+    .notice {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    th { background: #f9fafb; color: #374151; }
+    .day {
+      border-left: 4px solid var(--accent);
+    }
+    .map-wrap {
+      display: grid;
+      gap: 12px;
+    }
+    #map {
+      width: 100%;
+      height: 460px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+    .btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .day-plan-list {
+      display: grid;
+      gap: 16px;
+    }
+    .day-plan {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      background: #fff;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+    }
+    .day-plan h3 {
+      margin: 0 0 6px 0;
+      font-size: 18px;
+    }
+    .day-plan .subtitle {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+    .poi-scroll {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: calc((100% - 24px) / 3);
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scroll-snap-type: x mandatory;
+    }
+    .poi-scroll::-webkit-scrollbar {
+      height: 8px;
+    }
+    .poi-scroll::-webkit-scrollbar-thumb {
+      background: #d1d5db;
+      border-radius: 999px;
+    }
+    .poi-item {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #fff;
+      scroll-snap-align: start;
+    }
+    .poi-item img {
+      width: 100%;
+      height: 130px;
+      object-fit: cover;
+      background: #f3f4f6;
+    }
+    .poi-item .info {
+      padding: 10px;
+      display: grid;
+      gap: 6px;
+    }
+    .poi-item .name { font-weight: 600; }
+    .poi-item .addr { color: var(--muted); font-size: 12px; }
+    .poi-item .meta {
+      display: grid;
+      gap: 4px;
+      font-size: 12px;
+      color: #374151;
+    }
+    .poi-item .meta span {
+      background: #f9fafb;
+      border: 1px solid var(--line);
+      padding: 4px 6px;
+      border-radius: 8px;
+    }
+    .footer {
+      margin-top: 24px;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+    @media (max-width: 980px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      #map { height: 380px; }
+    }
+    @media (max-width: 640px) {
+      .poi-scroll { grid-auto-columns: 80%; }
+      .poi-item img { height: 140px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>南苏杭 8 日旅行攻略（广州 → 南京 → 苏州 → 桐乡 → 杭州）</h1>
+      <div class="meta">
+        <span>时间：2026-01-22 ～ 2026-01-29</span>
+        <span class="pill">路线与时间已按现有行程编排</span>
+        <span class="pill">交通方式基于高德距离</span>
+      </div>
+      <div class="notice">
+        行程严格依据你提供的游玩地点和住宿安排制定。交通建议基于高德步行/驾车距离计算，城市内以公交/地铁/骑行为主，跨城段以高铁/大巴/拼车为主。
+      </div>
+    </header>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <div class="section-title"><h2>行程总览</h2></div>
+        <table>
+          <thead>
+            <tr><th>日期</th><th>城市</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1月22日</td><td>广州 → 南京</td></tr>
+            <tr><td>1月23日</td><td>南京</td></tr>
+            <tr><td>1月24日</td><td>南京 → 苏州</td></tr>
+            <tr><td>1月25日</td><td>苏州</td></tr>
+            <tr><td>1月26日</td><td>苏州 → 桐乡</td></tr>
+            <tr><td>1月27日</td><td>桐乡 → 杭州</td></tr>
+            <tr><td>1月28日</td><td>杭州</td></tr>
+            <tr><td>1月29日</td><td>杭州 → 广州</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="section-title"><h2>近期天气参考（高德）</h2></div>
+        <div class="notice">
+          高德目前仅提供未来 4 天预报（2026-01-16 ～ 2026-01-19），出行日期在 1/22～1/29，建议出发前 7 天与前 48 小时再次核对。
+        </div>
+        <table>
+          <thead>
+            <tr><th>城市</th><th>日期</th><th>天气</th><th>温度</th><th>风向</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>南京</td><td>01-16</td><td>晴/多云</td><td>22℃ / 7℃</td><td>东南 1-3级</td></tr>
+            <tr><td>南京</td><td>01-17</td><td>多云</td><td>14℃ / 6℃</td><td>东 4级</td></tr>
+            <tr><td>南京</td><td>01-18</td><td>多云/阴</td><td>16℃ / 5℃</td><td>东 4级</td></tr>
+            <tr><td>南京</td><td>01-19</td><td>阴/雨夹雪</td><td>6℃ / 0℃</td><td>东北 5级</td></tr>
+            <tr><td>苏州</td><td>01-16</td><td>晴/多云</td><td>21℃ / 7℃</td><td>东南 1-3级</td></tr>
+            <tr><td>苏州</td><td>01-17</td><td>多云</td><td>15℃ / 5℃</td><td>东北 1-3级</td></tr>
+            <tr><td>苏州</td><td>01-18</td><td>多云</td><td>16℃ / 7℃</td><td>东 1-3级</td></tr>
+            <tr><td>苏州</td><td>01-19</td><td>阴/小雨</td><td>12℃ / 1℃</td><td>东北 1-3级</td></tr>
+            <tr><td>桐乡</td><td>01-16</td><td>晴</td><td>21℃ / 7℃</td><td>东 1-3级</td></tr>
+            <tr><td>桐乡</td><td>01-17</td><td>晴</td><td>17℃ / 6℃</td><td>东 1-3级</td></tr>
+            <tr><td>桐乡</td><td>01-18</td><td>晴</td><td>17℃ / 5℃</td><td>东 1-3级</td></tr>
+            <tr><td>桐乡</td><td>01-19</td><td>阴/小雨</td><td>11℃ / 0℃</td><td>东北 1-3级</td></tr>
+            <tr><td>杭州</td><td>01-16</td><td>晴</td><td>22℃ / 9℃</td><td>东 1-3级</td></tr>
+            <tr><td>杭州</td><td>01-17</td><td>小雨/多云</td><td>15℃ / 8℃</td><td>东 1-3级</td></tr>
+            <tr><td>杭州</td><td>01-18</td><td>晴/多云</td><td>16℃ / 7℃</td><td>东 1-3级</td></tr>
+            <tr><td>杭州</td><td>01-19</td><td>小雨</td><td>11℃ / 1℃</td><td>东北 1-3级</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <div class="section-title"><h2>高德地图 App 行程入口</h2></div>
+      <div class="notice">
+        点击即可在高德地图 App 中查看本次 8 日行程线路（若未安装 App，请先安装）。
+      </div>
+      <a class="btn" href="amapuri://workInAmap/createWithToken?polymericId=mcp_adc99878cf7b4d42be41672c3486a6ca&from=MCP">打开高德行程地图</a>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <div class="section-title"><h2>网页地图（自定义线路）</h2></div>
+      <div class="notice">
+        需要填写高德 Web API Key 才能正常显示。请通过 URL 参数 <strong>?amapKey=你的Key</strong> 或在控制台执行
+        <strong>localStorage.setItem('amapKey', '你的Key')</strong> 注入，不要写入仓库。
+      </div>
+
+      <div class="map-wrap">
+        <div class="btns" id="dayButtons"></div>
+        <div id="map"></div>
+      </div>
+    </div>
+
+    <div class="card day" style="margin-top:16px;">
+      <div class="section-title"><h2>每日行程安排</h2></div>
+      <div class="notice">地点按游玩顺序从左到右排列，可左右滑动查看。</div>
+      <div class="day-plan-list" id="dayPlanList"></div>
+    </div>
+
+    <div class="footer">数据来源：高德地图 POI / 距离 / 天气（已使用官方服务查询）</div>
+  </div>
+
+  <script>
+    const AMAP_KEY_PLACEHOLDER = "YOUR_AMAP_KEY";
+
+    function getAmapKey() {
+      const params = new URLSearchParams(window.location.search);
+      const queryKey = params.get("amapKey");
+      const storedKey = window.localStorage.getItem("amapKey");
+      const key = queryKey || storedKey;
+      return key && key !== AMAP_KEY_PLACEHOLDER ? key : "";
+    }
+
+
+    const itinerary = {
+      "D1": {
+        title: "D1 广州→南京",
+        color: "#2563eb",
+        points: [
+          { name: "南京禄口国际机场", lng: 118.871181, lat: 31.731634, img: "https://store.is.autonavi.com/showpic/a33e0cd09892b38ad73692ad9a500e43", addr: "空港南路" },
+          { name: "长江路9号写字楼", lng: 118.789719, lat: 32.044073, img: "http://store.is.autonavi.com/showpic/919510b37072b5ffc6a6710a4c7dbd05", addr: "长江路109号" },
+          { name: "南京博物院", lng: 118.825064, lat: 32.040802, img: "http://store.is.autonavi.com/showpic/6d9679442d9f514b78d55213b43d9417", addr: "中山东路321号" },
+          { name: "总统府", lng: 118.797398, lat: 32.044228, img: "http://aos-cdn-image.amap.com/sns/ugccomment/21acde57-d540-4737-974a-11b6c69d23de.jpg", addr: "长江路292号" },
+          { name: "老门东", lng: 118.787631, lat: 32.011682, img: "http://store.is.autonavi.com/showpic/69e7ca3e4d0357955c61d1ec1682a587", addr: "剪子巷54号" },
+          { name: "南京夫子庙", lng: 118.788899, lat: 32.020660, img: "http://store.is.autonavi.com/showpic/8fd02cf1c04a8a5a91e32a5354d7a023", addr: "贡院街152号" },
+          { name: "秦淮河画舫", lng: 118.789902, lat: 32.020086, img: "http://store.is.autonavi.com/showpic/2832a88d9bcd846924c4c475cb231c18", addr: "夫子庙景区步行街泮池游船码头" },
+          { name: "长江路9号写字楼", lng: 118.789719, lat: 32.044073, img: "http://store.is.autonavi.com/showpic/919510b37072b5ffc6a6710a4c7dbd05", addr: "长江路109号" }
+        ]
+      },
+      "D2": {
+        title: "D2 南京",
+        color: "#16a34a",
+        points: [
+          { name: "长江路9号写字楼", lng: 118.789719, lat: 32.044073, img: "http://store.is.autonavi.com/showpic/919510b37072b5ffc6a6710a4c7dbd05", addr: "长江路109号" },
+          { name: "音乐台", lng: 118.855382, lat: 32.055096, img: "http://store.is.autonavi.com/showpic/5f6f0991725450e2b8303b86403ffae2", addr: "石象路7号" },
+          { name: "中山陵景区", lng: 118.854097, lat: 32.054508, img: "http://store.is.autonavi.com/showpic/46bf800a21c42453ff756fc2b77c710f", addr: "石象路7号" },
+          { name: "美龄宫", lng: 118.846557, lat: 32.045458, img: "http://store.is.autonavi.com/showpic/96b770335df1cbccbde50d714594dd78", addr: "中山陵9号" },
+          { name: "梧桐大道", lng: 118.841586, lat: 32.046050, img: "https://aos-comment.amap.com/B0KRJA8KZL/comment/AB0F5060_583C_4AD9_8729_B5626BB4FD0E_L0_001_1122_199_1767409428144_03499518.jpg", addr: "陵园路" },
+          { name: "明孝陵", lng: 118.840463, lat: 32.051926, img: "http://store.is.autonavi.com/showpic/a9d8eb4d58561ffda8bb4ff08c8a4d2c", addr: "石象路7号" },
+          { name: "鸡鸣寺", lng: 118.795246, lat: 32.061061, img: "http://store.is.autonavi.com/query_pic?id=st653d2760-3b45-47e5-ad2c-7a027aea5997&user=search&operate=original", addr: "鸡鸣寺路1号" },
+          { name: "玄武湖景区", lng: 118.812688, lat: 32.069455, img: "http://store.is.autonavi.com/showpic/ff2f4114639e0110ae96ae76ad0c0287", addr: "玄武门路1号" },
+          { name: "长江路9号写字楼", lng: 118.789719, lat: 32.044073, img: "http://store.is.autonavi.com/showpic/919510b37072b5ffc6a6710a4c7dbd05", addr: "长江路109号" }
+        ]
+      },
+      "D3": {
+        title: "D3 南京→苏州",
+        color: "#f59e0b",
+        points: [
+          { name: "长江路9号写字楼", lng: 118.789719, lat: 32.044073, img: "http://store.is.autonavi.com/showpic/919510b37072b5ffc6a6710a4c7dbd05", addr: "长江路109号" },
+          { name: "南京南站", lng: 118.798034, lat: 31.968763, img: "https://store.is.autonavi.com/showpic/127887ba009ef8e2732e7502656c861a", addr: "玉兰路98号" },
+          { name: "苏州站", lng: 120.610870, lat: 31.329683, img: "https://aos-comment.amap.com/B0200172JB/comment/content_media_external_images_media_1000168719_ss__1767422423485_30887454.jpg", addr: "苏站路27号" },
+          { name: "留园", lng: 120.592260, lat: 31.315369, img: "http://store.is.autonavi.com/showpic/9a023735af5bae8759d1ad0ddeaf45d3", addr: "留园路338号" },
+          { name: "寒山寺", lng: 120.568391, lat: 31.310469, img: "http://store.is.autonavi.com/showpic/ab02d6e508f2e4e59213947d3d0034cd", addr: "寒山寺弄24号" },
+          { name: "枫桥景区", lng: 120.568304, lat: 31.309475, img: "http://store.is.autonavi.com/showpic/19e297d085fa38816cce1c9966b26f94", addr: "枫桥路底" },
+          { name: "山塘街", lng: 120.602105, lat: 31.317059, img: "http://store.is.autonavi.com/showpic/7d399e4c1563b2f95b35f24161d4a670", addr: "山塘街177号" },
+          { name: "天逅酒店", lng: 120.626409, lat: 31.308638, img: "https://store.is.autonavi.com/showpic/7713e4c050342973325cbc4b1e58f573", addr: "观前街宫巷39号" }
+        ]
+      },
+      "D4": {
+        title: "D4 苏州",
+        color: "#8b5cf6",
+        points: [
+          { name: "天逅酒店", lng: 120.626409, lat: 31.308638, img: "https://store.is.autonavi.com/showpic/7713e4c050342973325cbc4b1e58f573", addr: "观前街宫巷39号" },
+          { name: "拙政园", lng: 120.629211, lat: 31.324194, img: "http://store.is.autonavi.com/showpic/72263ebfa1dfbeefe0269400e6ba822f", addr: "东北街178号" },
+          { name: "苏州博物馆", lng: 120.627856, lat: 31.322948, img: "http://store.is.autonavi.com/showpic/aced2ad6e6cebff9f83132f53195b0a5", addr: "东北街204号" },
+          { name: "狮子林", lng: 120.629095, lat: 31.321068, img: "http://store.is.autonavi.com/showpic/392c0cfd704012a9e49c534b960d81a9", addr: "园林路23号" },
+          { name: "平江路", lng: 120.634556, lat: 31.313969, img: "http://store.is.autonavi.com/showpic/5b8d0cdca4174cc7a052a5e06035975f", addr: "白塔东路65号" },
+          { name: "天逅酒店", lng: 120.626409, lat: 31.308638, img: "https://store.is.autonavi.com/showpic/7713e4c050342973325cbc4b1e58f573", addr: "观前街宫巷39号" }
+        ]
+      },
+      "D5": {
+        title: "D5 苏州→桐乡",
+        color: "#ef4444",
+        points: [
+          { name: "天逅酒店", lng: 120.626409, lat: 31.308638, img: "https://store.is.autonavi.com/showpic/7713e4c050342973325cbc4b1e58f573", addr: "观前街宫巷39号" },
+          { name: "乌镇西栅景区", lng: 120.484263, lat: 30.750266, img: "http://store.is.autonavi.com/showpic/4b67afbc2a499100ea4aa6c8f2922718", addr: "石佛南路18号" },
+          { name: "乌镇西栅游客服务中心", lng: 120.489158, lat: 30.748054, img: "https://aos-comment.amap.com/B0H6ORT05Y/comment/content_media_external_file_2517_1760685708497_77392751.jpg", addr: "西栅大街129号" }
+        ]
+      },
+      "D6": {
+        title: "D6 桐乡→杭州",
+        color: "#0ea5e9",
+        points: [
+          { name: "乌镇西栅游客服务中心", lng: 120.489158, lat: 30.748054, img: "https://aos-comment.amap.com/B0H6ORT05Y/comment/content_media_external_file_2517_1760685708497_77392751.jpg", addr: "西栅大街129号" },
+          { name: "乌镇东栅景区", lng: 120.496901, lat: 30.739693, img: "http://store.is.autonavi.com/showpic/a0a1aa44316c0c3b935538c1db6db806", addr: "乌镇子夜路" },
+          { name: "如家精选（西湖断桥店）", lng: 120.151000, lat: 30.260857, img: "https://store.is.autonavi.com/showpic/6c5c690ebca4aaac082939697f5c5998", addr: "宝石山下二弄20号2幢" }
+        ]
+      },
+      "D7": {
+        title: "D7 杭州",
+        color: "#22c55e",
+        points: [
+          { name: "如家精选（西湖断桥店）", lng: 120.151000, lat: 30.260857, img: "https://store.is.autonavi.com/showpic/6c5c690ebca4aaac082939697f5c5998", addr: "宝石山下二弄20号2幢" },
+          { name: "钱王祠", lng: 120.157932, lat: 30.242848, img: "https://store.is.autonavi.com/showpic/39F597D26D5146AD93E0C39FB01F5E5D", addr: "南山路11号" },
+          { name: "三潭印月", lng: 120.145369, lat: 30.238845, img: "http://store.is.autonavi.com/showpic/51ae752f732cc261577798e7fe0a2f1a", addr: "西湖景区内" },
+          { name: "花港观鱼", lng: 120.139095, lat: 30.230233, img: "http://store.is.autonavi.com/showpic/36081114b697fba22f47ac146f8fa948", addr: "西山路5-1号" },
+          { name: "净慈禅寺", lng: 120.149165, lat: 30.228643, img: "https://aos-comment.amap.com/B023B015DA/comment/176369069008_1763690707074_04359882.jpg", addr: "南山路56号" },
+          { name: "雷峰塔", lng: 120.148849, lat: 30.230934, img: "http://store.is.autonavi.com/showpic/58fbc3bf5460862ef2056ae1aa053754", addr: "南山路15号" },
+          { name: "曲院风荷", lng: 120.133333, lat: 30.249287, img: "http://store.is.autonavi.com/showpic/93e5dfc496dbaf4e4982b83aaf75c3c2", addr: "杨公堤38号" },
+          { name: "孤山", lng: 120.142481, lat: 30.251654, img: "http://store.is.autonavi.com/showpic/f5337e5bfefa73ed5d363e2d86983d4b", addr: "孤山北路3号" },
+          { name: "断桥残雪", lng: 120.151347, lat: 30.258151, img: "http://store.is.autonavi.com/showpic/478ddbbf592df9e88466a3e10c5d6b70", addr: "西湖景区内" },
+          { name: "六公园", lng: 120.157770, lat: 30.258607, img: "http://store.is.autonavi.com/showpic/b0997036a83403a275c888fe2b017738", addr: "西湖景区内" },
+          { name: "浙江省博物馆(之江馆区)", lng: 120.101745, lat: 30.159662, img: "http://store.is.autonavi.com/showpic/f2adb7cbe14034afedd9c15c8e45403f", addr: "之江文化中心" },
+          { name: "如家精选（西湖断桥店）", lng: 120.151000, lat: 30.260857, img: "https://store.is.autonavi.com/showpic/6c5c690ebca4aaac082939697f5c5998", addr: "宝石山下二弄20号2幢" }
+        ]
+      },
+      "D8": {
+        title: "D8 杭州→广州",
+        color: "#64748b",
+        points: [
+          { name: "如家精选（西湖断桥店）", lng: 120.151000, lat: 30.260857, img: "https://store.is.autonavi.com/showpic/6c5c690ebca4aaac082939697f5c5998", addr: "宝石山下二弄20号2幢" },
+          { name: "灵隐飞来峰", lng: 120.101101, lat: 30.239119, img: "http://store.is.autonavi.com/showpic/439cd2ebb79899f4b2cc53e60e061515", addr: "灵隐路法云弄1号" },
+          { name: "上天竺法喜讲寺", lng: 120.095362, lat: 30.227208, img: "http://store.is.autonavi.com/showpic/3d2678cd496db03f14090ba6e1330717", addr: "天竺路338号" },
+          { name: "杭州萧山国际机场", lng: 120.432413, lat: 30.234708, img: "http://store.is.autonavi.com/showpic/811a5da6a1c342fddd017cb3600d03f2", addr: "机场1号路1号" }
+        ]
+      }
+    };
+
+    const dayMeta = {
+      D1: { title: "Day 1｜1/22（广州 → 南京）", subtitle: "南京市区游 + 秦淮夜景" },
+      D2: { title: "Day 2｜1/23（南京）", subtitle: "钟山风景区一日游" },
+      D3: { title: "Day 3｜1/24（南京 → 苏州）", subtitle: "高铁抵达 + 老城经典" },
+      D4: { title: "Day 4｜1/25（苏州）", subtitle: "园林与老街" },
+      D5: { title: "Day 5｜1/26（苏州 → 桐乡）", subtitle: "乌镇西栅夜景" },
+      D6: { title: "Day 6｜1/27（桐乡 → 杭州）", subtitle: "东栅 + 杭州入住" },
+      D7: { title: "Day 7｜1/28（杭州）", subtitle: "西湖环线 + 之江馆区" },
+      D8: { title: "Day 8｜1/29（杭州 → 广州）", subtitle: "飞来峰 + 法喜寺 + 返程" }
+    };
+
+    const scheduleByDay = {
+      D1: [
+        { time: "06:40-08:40", transport: "航班 ZH9861 广州→南京" },
+        { time: "08:40-10:00", transport: "机场→酒店约42.1km，驾车约49分钟；地铁S1" },
+        { time: "10:30-12:30", transport: "酒店→南博：地铁/公交15-25分钟" },
+        { time: "13:45-15:45", transport: "南博→总统府：地铁/公交15-25分钟" },
+        { time: "16:15-18:00", transport: "总统府→老门东：地铁/公交20-30分钟" },
+        { time: "18:10-19:30", transport: "老门东→夫子庙：步行约23分钟" },
+        { time: "19:40-20:40", transport: "夫子庙→画舫码头：步行3-5分钟" },
+        { time: "21:00", transport: "夫子庙→酒店：地铁/公交15-25分钟" }
+      ],
+      D2: [
+        { time: "08:30-09:10", transport: "酒店→音乐台：地铁/公交30-45分钟" },
+        { time: "09:10-10:00", transport: "景区内步行" },
+        { time: "10:05-11:20", transport: "景区内步行" },
+        { time: "11:30-12:20", transport: "音乐台→美龄宫：接驳/步行" },
+        { time: "12:20-13:00", transport: "美龄宫→梧桐大道：步行约10分钟" },
+        { time: "13:10-14:40", transport: "梧桐大道→明孝陵：步行15-20分钟" },
+        { time: "15:10-16:00", transport: "明孝陵→鸡鸣寺：公交25-40分钟" },
+        { time: "16:10-17:30", transport: "鸡鸣寺→玄武湖：公交15-25分钟" },
+        { time: "17:30-18:30", transport: "玄武湖→酒店：公交20-30分钟" }
+      ],
+      D3: [
+        { time: "08:30-10:00", transport: "酒店→南京南站：地铁25-35分钟" },
+        { time: "10:00-11:00+", transport: "高铁/动车前往苏州" },
+        { time: "11:00-11:30", transport: "出站后前往留园" },
+        { time: "11:30-13:00", transport: "苏州站→留园：公交15-25分钟" },
+        { time: "13:30-14:30", transport: "留园→寒山寺：公交10-20分钟" },
+        { time: "14:40-15:10", transport: "寒山寺→枫桥景区：步行8-10分钟" },
+        { time: "16:00-17:30", transport: "枫桥→山塘街：公交20-30分钟" },
+        { time: "18:00", transport: "山塘街→酒店：公交20-30分钟" }
+      ],
+      D4: [
+        { time: "09:00", transport: "酒店出发" },
+        { time: "09:00-11:00", transport: "酒店→拙政园：公交/骑行10-20分钟" },
+        { time: "11:15-12:30", transport: "拙政园→苏博：步行8-10分钟" },
+        { time: "13:00-14:00", transport: "苏博→狮子林：步行10-12分钟" },
+        { time: "14:20-16:20", transport: "狮子林→平江路：步行20-25分钟" },
+        { time: "16:30", transport: "平江路→酒店：步行约25分钟" }
+      ],
+      D5: [
+        { time: "09:00-11:00", transport: "苏州→乌镇西栅：大巴/拼车约1.5-2小时" },
+        { time: "11:00-16:30", transport: "景区内步行游览" },
+        { time: "16:30", transport: "西栅→游客服务中心：步行10-15分钟" }
+      ],
+      D6: [
+        { time: "09:00", transport: "游客服务中心出发" },
+        { time: "09:00-12:00", transport: "游客中心→东栅：步行约25分钟/打车10分钟" },
+        { time: "12:30-14:00", transport: "东栅→杭州酒店：大巴/拼车约1.5小时" }
+      ],
+      D7: [
+        { time: "08:30", transport: "酒店出发" },
+        { time: "08:30-09:10", transport: "酒店→钱王祠：公交/骑行10-20分钟" },
+        { time: "09:20-10:40", transport: "码头乘船上岛（含候船）" },
+        { time: "10:50-11:40", transport: "三潭印月→花港观鱼：乘船/公交" },
+        { time: "11:50-12:30", transport: "花港观鱼→净慈：步行约25分钟" },
+        { time: "12:40-13:20", transport: "净慈→雷峰塔：步行10-15分钟" },
+        { time: "13:40-14:40", transport: "雷峰塔→曲院风荷：公交/骑行15-25分钟" },
+        { time: "14:50-15:40", transport: "曲院风荷→孤山：步行20-25分钟" },
+        { time: "15:50-16:20", transport: "孤山→断桥：步行20-25分钟" },
+        { time: "16:25-17:00", transport: "断桥→六公园：步行15-20分钟" },
+        { time: "17:10-18:30", transport: "六公园→之江馆区：公交40-60分钟/驾车约34分钟" },
+        { time: "18:30-19:30", transport: "之江馆区→酒店：公交45-60分钟/驾车约39分钟" }
+      ],
+      D8: [
+        { time: "09:00", transport: "酒店出发" },
+        { time: "09:00-11:00", transport: "酒店→飞来峰：公交/打车30-40分钟" },
+        { time: "11:10-12:20", transport: "飞来峰→法喜寺：公交/打车10-20分钟" },
+        { time: "15:30-16:40", transport: "法喜寺→机场：驾车约68分钟" }
+      ]
+    };
+
+    const dayPlanList = document.getElementById("dayPlanList");
+    Object.keys(itinerary).forEach(key => {
+      const day = itinerary[key];
+      const meta = dayMeta[key] || { title: day.title, subtitle: "" };
+      const dayCard = document.createElement("div");
+      dayCard.className = "day-plan";
+      dayCard.innerHTML = `
+        <h3>${meta.title}</h3>
+        <div class="subtitle">${meta.subtitle}</div>
+        <div class="poi-scroll"></div>
+      `;
+
+      const scroll = dayCard.querySelector(".poi-scroll");
+      day.points.forEach((p, idx) => {
+        const schedule = (scheduleByDay[key] && scheduleByDay[key][idx]) || {};
+        const item = document.createElement("div");
+        item.className = "poi-item";
+        item.innerHTML = `
+          <img src="${p.img}" alt="${p.name}" loading="lazy" />
+          <div class="info">
+            <div class="name">${p.name}</div>
+            <div class="addr">${p.addr}</div>
+            <div class="meta">
+              <span>时间：${schedule.time || "待定"}</span>
+              <span>交通：${schedule.transport || "—"}</span>
+            </div>
+          </div>
+        `;
+        scroll.appendChild(item);
+      });
+
+      dayPlanList.appendChild(dayCard);
+    });
+
+    function loadAmap() {
+      const amapKey = getAmapKey();
+      if (!amapKey) {
+        document.getElementById("map").innerHTML = "<div style='padding:16px;color:#6b7280'>请通过 URL 参数 ?amapKey=你的Key 或 localStorage 注入后刷新。</div>";
+        return;
+      }
+      const script = document.createElement("script");
+      script.src = `https://webapi.amap.com/maps?v=2.0&key=${amapKey}`;
+      script.onload = initMap;
+      document.head.appendChild(script);
+    }
+
+
+    let map, markers = [], line;
+
+    function initMap() {
+      map = new AMap.Map("map", {
+        zoom: 12,
+        center: [120.151, 30.260857]
+      });
+      renderDay("D1");
+    }
+
+    function renderDay(dayKey) {
+      const day = itinerary[dayKey];
+      if (!map) return;
+
+      if (line) { map.remove(line); }
+      if (markers.length) { map.remove(markers); markers = []; }
+
+      const path = day.points.map(p => [p.lng, p.lat]);
+
+      line = new AMap.Polyline({
+        path,
+        strokeColor: day.color,
+        strokeOpacity: 0.9,
+        strokeWeight: 5,
+        strokeStyle: "solid"
+      });
+      map.add(line);
+
+      markers = day.points.map((p, idx) => {
+        const marker = new AMap.Marker({
+          position: [p.lng, p.lat],
+          label: {
+            content: `${idx + 1}. ${p.name}`,
+            offset: new AMap.Pixel(10, -20)
+          }
+        });
+        return marker;
+      });
+      map.add(markers);
+      map.setFitView([line, ...markers], true, [40, 40, 40, 40]);
+    }
+
+    const btnWrap = document.getElementById("dayButtons");
+    Object.keys(itinerary).forEach((key, index) => {
+      const btn = document.createElement("button");
+      btn.className = "btn" + (index === 0 ? " active" : "");
+      btn.textContent = itinerary[key].title;
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderDay(key);
+      });
+      btnWrap.appendChild(btn);
+    });
+
+    loadAmap();
+  </script>
+</body>
+</html>
