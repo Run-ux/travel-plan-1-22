@@ -95,6 +95,7 @@
     .map-wrap {
       display: grid;
       gap: 12px;
+      position: relative;
     }
     #map {
       width: 100%;
@@ -102,6 +103,35 @@
       border-radius: 12px;
       border: 1px solid var(--line);
       overflow: hidden;
+    }
+    .marker-buttons {
+      position: absolute;
+      left: 16px;
+      bottom: 16px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      max-width: 70%;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 8px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+      backdrop-filter: blur(6px);
+    }
+    .marker-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: #111827;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
     }
     .btns {
       display: flex;
@@ -189,6 +219,23 @@
       padding: 4px 6px;
       border-radius: 8px;
     }
+    .map-marker {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.35);
+      border: 2px solid #fff;
+    }
+    .map-marker.marker-alt {
+      background: #0f172a;
+    }
     .footer {
       margin-top: 24px;
       color: var(--muted);
@@ -202,6 +249,22 @@
     @media (max-width: 640px) {
       .poi-scroll { grid-auto-columns: 80%; }
       .poi-item img { height: 140px; }
+      .map-marker {
+        width: 32px;
+        height: 32px;
+        font-size: 13px;
+      }
+      .marker-buttons {
+        left: 10px;
+        bottom: 10px;
+        padding: 6px;
+        gap: 6px;
+      }
+      .marker-btn {
+        width: 32px;
+        height: 32px;
+        font-size: 13px;
+      }
     }
   </style>
 </head>
@@ -279,14 +342,10 @@
 
     <div class="card" style="margin-top:16px;">
       <div class="section-title"><h2>网页地图（自定义线路）</h2></div>
-      <div class="notice">
-        需要填写高德 Web API Key 才能正常显示。请通过 URL 参数 <strong>?amapKey=你的Key</strong> 或在控制台执行
-        <strong>localStorage.setItem('amapKey', '你的Key')</strong> 注入，不要写入仓库。
-      </div>
-
       <div class="map-wrap">
         <div class="btns" id="dayButtons"></div>
         <div id="map"></div>
+        <div class="marker-buttons" id="markerButtons" aria-label="标号定位"></div>
       </div>
     </div>
 
@@ -545,26 +604,81 @@
     }
 
 
-    let map, markers = [], line;
+    let map;
+    let infoWindow;
+    let currentDayPoints = [];
+    let markers = [];
+    let lines = [];
 
     function initMap() {
       map = new AMap.Map("map", {
         zoom: 12,
-        center: [120.151, 30.260857]
+        center: [120.151, 30.260857],
+        viewMode: "2D",
+        mapStyle: "amap://styles/normal",
+        features: ["bg", "road", "building", "point"],
+        layers: [new AMap.TileLayer()]
+      });
+      infoWindow = new AMap.InfoWindow({
+        offset: new AMap.Pixel(0, -24)
       });
       renderDay("D1");
+    }
+
+    function clearMapOverlays() {
+      if (!map) return;
+      if (lines.length) {
+        map.remove(lines);
+        lines = [];
+      }
+      if (markers.length) {
+        map.remove(markers);
+        markers = [];
+      }
+    }
+
+    function createNumberMarker(index, position, color) {
+      const marker = new AMap.Marker({
+        position,
+        offset: new AMap.Pixel(-13, -13),
+        content: `<div class="map-marker" style="background:${color}">${index}</div>`
+      });
+      return marker;
+    }
+
+    function renderMarkerButtons(points) {
+      const wrap = document.getElementById("markerButtons");
+      wrap.innerHTML = "";
+      points.forEach((p, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "marker-btn";
+        btn.type = "button";
+        btn.textContent = `${idx + 1}`;
+        btn.title = p.name;
+        btn.addEventListener("click", () => {
+          if (!map) return;
+          map.setZoomAndCenter(16, [p.lng, p.lat]);
+          if (infoWindow) {
+            infoWindow.setContent(p.name);
+            infoWindow.open(map, [p.lng, p.lat]);
+          }
+        });
+        wrap.appendChild(btn);
+      });
     }
 
     function renderDay(dayKey) {
       const day = itinerary[dayKey];
       if (!map) return;
 
-      if (line) { map.remove(line); }
-      if (markers.length) { map.remove(markers); markers = []; }
+      clearMapOverlays();
+
+      currentDayPoints = day.points;
+      renderMarkerButtons(currentDayPoints);
 
       const path = day.points.map(p => [p.lng, p.lat]);
 
-      line = new AMap.Polyline({
+      const line = new AMap.Polyline({
         path,
         strokeColor: day.color,
         strokeOpacity: 0.9,
@@ -572,19 +686,65 @@
         strokeStyle: "solid"
       });
       map.add(line);
+      lines.push(line);
 
       markers = day.points.map((p, idx) => {
-        const marker = new AMap.Marker({
-          position: [p.lng, p.lat],
-          label: {
-            content: `${idx + 1}. ${p.name}`,
-            offset: new AMap.Pixel(10, -20)
-          }
+        const marker = createNumberMarker(idx + 1, [p.lng, p.lat], day.color);
+        marker.on("click", () => {
+          if (!infoWindow) return;
+          infoWindow.setContent(p.name);
+          infoWindow.open(map, marker.getPosition());
         });
         return marker;
       });
       map.add(markers);
       map.setFitView([line, ...markers], true, [40, 40, 40, 40]);
+    }
+
+    function renderAllDays() {
+      if (!map) return;
+      clearMapOverlays();
+
+      const fitOverlays = [];
+
+      Object.keys(itinerary).forEach((dayKey) => {
+        const day = itinerary[dayKey];
+        const path = day.points.map(p => [p.lng, p.lat]);
+
+        const line = new AMap.Polyline({
+          path,
+          strokeColor: day.color,
+          strokeOpacity: 0.9,
+          strokeWeight: 4,
+          strokeStyle: "solid"
+        });
+        lines.push(line);
+        fitOverlays.push(line);
+
+        const dayMarkers = day.points.map((p, idx) => {
+          const marker = new AMap.Marker({
+            position: [p.lng, p.lat],
+            label: {
+              content: `${idx + 1}`,
+              offset: new AMap.Pixel(6, -18)
+            }
+          });
+          marker.on("click", () => {
+            if (!infoWindow) return;
+            infoWindow.setContent(p.name);
+            infoWindow.open(map, marker.getPosition());
+          });
+          return marker;
+        });
+        markers = markers.concat(dayMarkers);
+        fitOverlays.push(...dayMarkers);
+      });
+
+      map.add(lines);
+      map.add(markers);
+      if (fitOverlays.length) {
+        map.setFitView(fitOverlays, true, [40, 40, 40, 40]);
+      }
     }
 
     const btnWrap = document.getElementById("dayButtons");
